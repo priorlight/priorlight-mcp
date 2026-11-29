@@ -2,18 +2,50 @@
 
 ![Priorlight](assets/icon.svg)
 
-Priorlight is a remote MCP server for patent search reports and patent application drafts, with a free first look. Every output is a draft for review by a registered patent attorney or patent agent. Not legal advice.
+Priorlight is a remote MCP server for prior-art search reports and provisional patent application drafts, with a free first look. Application drafts are structured to be reviewed by a registered patent attorney or patent agent and filed as a US provisional patent application. Every output is a draft. Not legal advice.
 
 - Site: [https://priorlight.ai](https://priorlight.ai)
 - MCP endpoint: `https://priorlight.ai/mcp` (streamable HTTP, no key needed)
 - Guide for assistants: [https://priorlight.ai/llms.txt](https://priorlight.ai/llms.txt)
 - Support: [support@priorlight.ai](mailto:support@priorlight.ai)
 
+> Note: A2A (Agent2Agent) support goes live with the next production release. Until then, use the MCP endpoint above. The A2A section below describes what ships with that release.
+
 ## Quick start for agents
 
 1. Call `start_here`. It explains what Priorlight does, which tool to call for each goal, current prices and how checkout works.
 2. Call `preview_patentability` with a plain-text description for a free first look: how many verified related US patent records turned up, their main classes, and the 3 closest with official links. Up to 5 an hour. No opinion, nothing stored.
 3. To order, call a paid tool with `terms_accepted: true`. It returns a checkout link and a `job_id`. After payment, poll `get_job`.
+
+## A2A agents
+
+Priorlight also speaks A2A (Agent2Agent, protocol 0.3) over JSON-RPC, for agents that use A2A rather than MCP.
+
+- Agent card: [https://priorlight.ai/.well-known/agent-card.json](https://priorlight.ai/.well-known/agent-card.json)
+- Endpoint: `https://priorlight.ai/api/a2a` (`POST`, JSON-RPC `message/send`, no key needed)
+- Skills: `guide`, `patentability_preview`, `pricing`, `intake`, `order`, `order_status`
+
+Example: ask for current prices with the `pricing` skill.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "message/send",
+  "params": {
+    "message": {
+      "kind": "message",
+      "role": "user",
+      "messageId": "example-1",
+      "parts": [
+        { "kind": "data", "data": { "skill": "pricing", "arguments": {} } }
+      ]
+    }
+  }
+}
+```
+
+The reply is an A2A message with a short text summary and a data part holding the result. Paid orders use the same checkout as MCP: the `order` skill forwards to the paid MCP tools, and with `terms_accepted: true` it returns a checkout link and a `job_id`. After payment, poll the `order_status` skill. A2A adds no separate payment or pricing path. Every output is a draft for review by a registered patent attorney or patent agent, not legal advice.
 
 ## Install
 
