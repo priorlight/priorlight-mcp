@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "priorlight": {
+      "type": "http",
+      "url": "https://priorlight.ai/mcp"
+    }
+  }
+}
